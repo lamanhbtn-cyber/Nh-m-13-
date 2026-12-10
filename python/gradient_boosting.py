@@ -1,6 +1,6 @@
 
 from pathlib import Path
-
+import json
 import joblib
 import pandas as pd
 
@@ -173,6 +173,40 @@ cv_f1 = cross_val_score(model, X, y, cv=5, scoring="f1")
 print(f"CV Accuracy : {cv_accuracy.mean():.4f} ± {cv_accuracy.std():.4f}")
 print(f"CV F1-score : {cv_f1.mean():.4f} ± {cv_f1.std():.4f}")
 print(f"Từng fold (Accuracy): {[round(s, 4) for s in cv_accuracy]}")
+
+# =====================================================
+# 8.1. LƯU KẾT QUẢ ĐÁNH GIÁ
+# =====================================================
+
+METRICS_PATH = SCRIPT_DIR / "model_metrics.json"
+
+# Đọc kết quả cũ nếu file đã tồn tại
+if METRICS_PATH.exists():
+    with open(METRICS_PATH, "r", encoding="utf-8") as f:
+        all_metrics = json.load(f)
+else:
+    all_metrics = {}
+
+# Cập nhật kết quả Gradient Boosting
+all_metrics["Gradient Boosting"] = {
+    "accuracy": float(accuracy),
+    "precision": float(precision),
+    "recall": float(recall),
+    "f1_score": float(f1),
+    "confusion_matrix": confusion_matrix(
+        y_test, y_pred
+    ).tolist(),
+    "cv_accuracy_mean": float(cv_accuracy.mean()),
+    "cv_accuracy_std": float(cv_accuracy.std()),
+    "cv_f1_mean": float(cv_f1.mean()),
+    "cv_f1_std": float(cv_f1.std())
+}
+
+with open(METRICS_PATH, "w", encoding="utf-8") as f:
+    json.dump(all_metrics, f, ensure_ascii=False, indent=4)
+
+print(f"\nĐã lưu kết quả đánh giá tại: {METRICS_PATH}")
+
 
 
 # =====================================================
