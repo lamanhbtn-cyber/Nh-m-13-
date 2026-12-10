@@ -514,38 +514,40 @@ for column, model_name in zip([col1, col2], required_models):
 
 
 # ---------------------------------------------
-# 4. CROSS-VALIDATION
-# ---------------------------------------------
-st.subheader("4. Kết quả Cross-Validation (5-Fold)")
 
-cv_columns = st.columns(2)
+    # ---------------------------------------------
+    # 4. CROSS-VALIDATION
+    # ---------------------------------------------
+    st.subheader("4. Kết quả Cross-Validation (5-Fold)")
 
-for column, model_name in zip(cv_columns, required_models):
-    with column:
-        result = comparison_data[model_name]
+    cv_columns = st.columns(2)
 
-        st.markdown(f"**{model_name}**")
+    for column, model_name in zip(cv_columns, required_models):
+        with column:
+            result = comparison_data[model_name]
 
-        st.metric(
-            "CV Accuracy",
-            f"{result['cv_accuracy_mean']:.2%}",
-            help="Giá trị trung bình qua 5 lần đánh giá."
-        )
+            st.markdown(f"**{model_name}**")
 
-        st.caption(
-            f"Độ lệch chuẩn: {result['cv_accuracy_std']:.4f}"
-        )
+            st.metric(
+                "CV Accuracy",
+                f"{result['cv_accuracy_mean']:.2%}",
+                help="Giá trị trung bình qua 5 lần đánh giá."
+            )
 
-        st.metric(
-            "CV F1-score",
-            f"{result['cv_f1_mean']:.2%}"
-        )
+            st.caption(
+                f"Độ lệch chuẩn: {result['cv_accuracy_std']:.4f}"
+            )
 
-        st.caption(
-            f"Độ lệch chuẩn: {result['cv_f1_std']:.4f}"
-        )
+            st.metric(
+                "CV F1-score",
+                f"{result['cv_f1_mean']:.2%}"
+            )
 
-# ---------------------------------------------
+            st.caption(
+                f"Độ lệch chuẩn: {result['cv_f1_std']:.4f}"
+            )
+
+    # ---------------------------------------------
     # 5. NHẬN XÉT KẾT QUẢ
     # ---------------------------------------------
     st.subheader("5. Nhận xét kết quả")
@@ -574,12 +576,13 @@ for column, model_name in zip(cv_columns, required_models):
         "bộ dữ liệu và phương pháp chia tập hiện tại, "
         "không đảm bảo dự đoán chính xác tuyệt đối."
     )
-    
+
 else:
     st.warning(
         "Chưa tìm thấy đầy đủ kết quả của hai mô hình. "
         "Hãy chạy lại random_forest.py và gradient_boosting.py."
     )
+
 
 
 
