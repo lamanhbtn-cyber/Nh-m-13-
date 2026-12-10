@@ -383,11 +383,12 @@ if submitted:
                 st.caption("13 đặc trưng được đưa vào mô hình; PassengerId đã bị loại bỏ.")
 
 # =========================================================
+
+# =========================================================
 # 7. ĐÁNH GIÁ VÀ SO SÁNH MÔ HÌNH
 # =========================================================
 
 st.divider()
-
 st.title("📊 ĐÁNH GIÁ VÀ SO SÁNH MÔ HÌNH")
 
 st.write(
@@ -396,20 +397,17 @@ st.write(
 )
 
 metrics = load_metrics()
-
 required_models = ["Random Forest", "Gradient Boosting"]
 
 if all(name in metrics for name in required_models):
 
-    # ---------------------------------------------
-    # 1. BẢNG SO SÁNH CÁC CHỈ SỐ
-    # ---------------------------------------------
-    st.subheader("1. Bảng so sánh hiệu suất")
-
     comparison_data = {
-        "Random Forest": metrics["Random Forest"],
-        "Gradient Boosting": metrics["Gradient Boosting"]
+        name: metrics[name]
+        for name in required_models
     }
+
+    # 1. BẢNG SO SÁNH
+    st.subheader("1. Bảng so sánh hiệu suất")
 
     comparison_df = pd.DataFrame(
         {
@@ -428,101 +426,84 @@ if all(name in metrics for name in required_models):
             "F1-score": [
                 comparison_data[name]["f1_score"]
                 for name in required_models
-            ]
+            ],
         },
-        index=required_models
+        index=required_models,
     )
 
     st.dataframe(
         comparison_df.style.format("{:.2%}"),
-        use_container_width=True
+        use_container_width=True,
     )
 
-    # ---------------------------------------------
     # 2. BIỂU ĐỒ SO SÁNH
-    # ---------------------------------------------
     st.subheader("2. Biểu đồ so sánh các chỉ số")
 
-    
-# Chuyển dữ liệu từ dạng bảng sang dạng phù hợp để vẽ biểu đồ
-chart_df = (
-    comparison_df
-    .rename_axis("Mô hình")
-    .reset_index()
-    .melt(
-        id_vars="Mô hình",
-        var_name="Chỉ số",
-        value_name="Giá trị"
-    )
-)
-
-# Tạo biểu đồ cột nhóm
-chart = alt.Chart(chart_df).mark_bar().encode(
-    x=alt.X(
-        "Chỉ số:N",
-        title="Chỉ số đánh giá"
-    ),
-    xOffset=alt.XOffset("Mô hình:N"),
-    y=alt.Y(
-        "Giá trị:Q",
-        title="Tỷ lệ",
-        scale=alt.Scale(domain=[0, 1]),
-        axis=alt.Axis(format="%")
-    ),
-    color=alt.Color(
-        "Mô hình:N",
-        title="Thuật toán"
-    ),
-    tooltip=[
-        "Mô hình",
-        "Chỉ số",
-        alt.Tooltip("Giá trị:Q", format=".2%")
-    ]
-).properties(
-    height=400
-)
-st.altair_chart(chart, use_container_width=True)
-
-
-
-# ---------------------------------------------
-# 3. CONFUSION MATRIX
-# ---------------------------------------------
-st.subheader("3. Ma trận nhầm lẫn (Confusion Matrix)")
-
-col1, col2 = st.columns(2)
-
-for column, model_name in zip([col1, col2], required_models):
-    with column:
-        st.markdown(f"**{model_name}**")
-
-        cm = comparison_data[model_name]["confusion_matrix"]
-
-        cm_df = pd.DataFrame(
-            cm,
-            index=[
-                "Thực tế: Không sống sót (0)",
-                "Thực tế: Sống sót (1)"
-            ],
-            columns=[
-                "Dự đoán: Không sống sót (0)",
-                "Dự đoán: Sống sót (1)"
-            ]
+    chart_df = (
+        comparison_df
+        .rename_axis("Mô hình")
+        .reset_index()
+        .melt(
+            id_vars="Mô hình",
+            var_name="Chỉ số",
+            value_name="Giá trị",
         )
+    )
 
-        st.dataframe(cm_df, use_container_width=True)
+    chart = alt.Chart(chart_df).mark_bar().encode(
+        x=alt.X("Chỉ số:N", title="Chỉ số đánh giá"),
+        xOffset=alt.XOffset("Mô hình:N"),
+        y=alt.Y(
+            "Giá trị:Q",
+            title="Tỷ lệ",
+            scale=alt.Scale(domain=[0, 1]),
+            axis=alt.Axis(format="%"),
+        ),
+        color=alt.Color("Mô hình:N", title="Thuật toán"),
+        tooltip=[
+            "Mô hình",
+            "Chỉ số",
+            alt.Tooltip("Giá trị:Q", format=".2%"),
+        ],
+    ).properties(height=400)
 
+    st.altair_chart(chart, use_container_width=True)
 
-# ---------------------------------------------
+    # 3. CONFUSION MATRIX
+    st.subheader("3. Ma trận nhầm lẫn (Confusion Matrix)")
 
-    # ---------------------------------------------
+    col1, col2 = st.columns(2)
+
+    for column, model_name in zip(
+        [col1, col2], required_models
+    ):
+        with column:
+            st.markdown(f"**{model_name}**")
+
+            cm = comparison_data[model_name]["confusion_matrix"]
+
+            cm_df = pd.DataFrame(
+                cm,
+                index=[
+                    "Thực tế: Không sống sót (0)",
+                    "Thực tế: Sống sót (1)",
+                ],
+                columns=[
+                    "Dự đoán: Không sống sót (0)",
+                    "Dự đoán: Sống sót (1)",
+                ],
+            )
+
+            st.dataframe(cm_df, use_container_width=True)
+
     # 4. CROSS-VALIDATION
-    # ---------------------------------------------
     st.subheader("4. Kết quả Cross-Validation (5-Fold)")
 
     cv_columns = st.columns(2)
 
-    for column, model_name in zip(cv_columns, required_models):
+    for column, model_name in zip(
+        cv_columns, required_models
+    ):
         with column:
             result = comparison_data[model_name]
 
@@ -531,7 +512,6 @@ for column, model_name in zip([col1, col2], required_models):
             st.metric(
                 "CV Accuracy",
                 f"{result['cv_accuracy_mean']:.2%}",
-                help="Giá trị trung bình qua 5 lần đánh giá."
             )
 
             st.caption(
@@ -540,16 +520,14 @@ for column, model_name in zip([col1, col2], required_models):
 
             st.metric(
                 "CV F1-score",
-                f"{result['cv_f1_mean']:.2%}"
+                f"{result['cv_f1_mean']:.2%}",
             )
 
             st.caption(
                 f"Độ lệch chuẩn: {result['cv_f1_std']:.4f}"
             )
 
-    # ---------------------------------------------
     # 5. NHẬN XÉT KẾT QUẢ
-    # ---------------------------------------------
     st.subheader("5. Nhận xét kết quả")
 
     rf = comparison_data["Random Forest"]
