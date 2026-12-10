@@ -484,6 +484,7 @@ chart = alt.Chart(chart_df).mark_bar().encode(
 st.altair_chart(chart, use_container_width=True)
 
 
+
 # ---------------------------------------------
 # 3. CONFUSION MATRIX
 # ---------------------------------------------
@@ -491,10 +492,7 @@ st.subheader("3. Ma trận nhầm lẫn (Confusion Matrix)")
 
 col1, col2 = st.columns(2)
 
-for column, model_name in zip(
-    [col1, col2],
-    required_models
-):
+for column, model_name in zip([col1, col2], required_models):
     with column:
         st.markdown(f"**{model_name}**")
 
@@ -512,47 +510,40 @@ for column, model_name in zip(
             ]
         )
 
-        st.dataframe(
-            cm_df,
-            use_container_width=True
+        st.dataframe(cm_df, use_container_width=True)
+
+
+# ---------------------------------------------
+# 4. CROSS-VALIDATION
+# ---------------------------------------------
+st.subheader("4. Kết quả Cross-Validation (5-Fold)")
+
+cv_columns = st.columns(2)
+
+for column, model_name in zip(cv_columns, required_models):
+    with column:
+        result = comparison_data[model_name]
+
+        st.markdown(f"**{model_name}**")
+
+        st.metric(
+            "CV Accuracy",
+            f"{result['cv_accuracy_mean']:.2%}",
+            help="Giá trị trung bình qua 5 lần đánh giá."
         )
 
-    # ---------------------------------------------
-    # 4. CROSS-VALIDATION
-    # ---------------------------------------------
-    st.subheader("4. Kết quả Cross-Validation (5-Fold)")
+        st.caption(
+            f"Độ lệch chuẩn: {result['cv_accuracy_std']:.4f}"
+        )
 
-    cv_columns = st.columns(2)
+        st.metric(
+            "CV F1-score",
+            f"{result['cv_f1_mean']:.2%}"
+        )
 
-    for column, model_name in zip(
-        cv_columns,
-        required_models
-    ):
-        with column:
-            result = comparison_data[model_name]
-
-            st.markdown(f"**{model_name}**")
-
-            st.metric(
-                "CV Accuracy",
-                f"{result['cv_accuracy_mean']:.2%}",
-                help="Giá trị trung bình qua 5 lần đánh giá."
-            )
-
-            st.caption(
-                f"Độ lệch chuẩn: "
-                f"{result['cv_accuracy_std']:.4f}"
-            )
-
-            st.metric(
-                "CV F1-score",
-                f"{result['cv_f1_mean']:.2%}"
-            )
-
-            st.caption(
-                f"Độ lệch chuẩn: "
-                f"{result['cv_f1_std']:.4f}"
-            )
+        st.caption(
+            f"Độ lệch chuẩn: {result['cv_f1_std']:.4f}"
+        )
 
     # ---------------------------------------------
     # 5. NHẬN XÉT KẾT QUẢ
