@@ -545,7 +545,7 @@ for column, model_name in zip(cv_columns, required_models):
             f"Độ lệch chuẩn: {result['cv_f1_std']:.4f}"
         )
 
-    # ---------------------------------------------
+# ---------------------------------------------
     # 5. NHẬN XÉT KẾT QUẢ
     # ---------------------------------------------
     st.subheader("5. Nhận xét kết quả")
@@ -574,7 +574,7 @@ for column, model_name in zip(cv_columns, required_models):
         "bộ dữ liệu và phương pháp chia tập hiện tại, "
         "không đảm bảo dự đoán chính xác tuyệt đối."
     )
-
+    
 else:
     st.warning(
         "Chưa tìm thấy đầy đủ kết quả của hai mô hình. "
